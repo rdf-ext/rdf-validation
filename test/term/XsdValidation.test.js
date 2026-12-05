@@ -210,6 +210,12 @@ describe('XsdValidation', () => {
     ['test', ns.xsd.token, true],
     [' ab', ns.xsd.token, false],
     ['ab ', ns.xsd.token, false],
+    ['a b', ns.xsd.token, true],
+    ['a  b', ns.xsd.token, false],
+    [' ', ns.xsd.token, false],
+    ['a b', ns.xsd.token, true],
+    ['a  b', ns.xsd.token, false],
+    [' ', ns.xsd.token, false],
     ['\u000d', ns.xsd.token, false],
     ['\u000a', ns.xsd.token, false],
     ['\u0009', ns.xsd.token, false],
@@ -367,6 +373,7 @@ describe('XsdValidation', () => {
     const hexBinary = 'aB'.repeat(8 * 1024 * 1024)
     const twoByteString = '\u0436'.repeat(16 * 1024 * 1024)
     const astralString = '\ud83d\ude00'.repeat(8 * 1024 * 1024)
+    const tokenString = 'ab '.repeat(4 * 1024 * 1024) + 'ab'
 
     function assertValidation (value, datatype, expected) {
       const term = rdf.literal(value, datatype)
@@ -405,6 +412,18 @@ describe('XsdValidation', () => {
 
     it('validates an anyURI term with 16,777,216 characters above U+00FF as valid', () => {
       assertValidation(twoByteString, ns.xsd.anyURI, true)
+    })
+
+    it('validates a token term with 4,194,305 words as valid', () => {
+      assertValidation(tokenString, ns.xsd.token, true)
+    })
+
+    it('validates a token term with 4,194,305 words and a trailing space as invalid', () => {
+      assertValidation(`${tokenString} `, ns.xsd.token, false)
+    })
+
+    it('validates a token term with a long word followed by two spaces as invalid', () => {
+      assertValidation(`${'a'.repeat(1024)}  `, ns.xsd.token, false)
     })
   })
 })
