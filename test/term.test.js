@@ -1,3 +1,4 @@
+import './term/Base64BinaryValidation.test.js'
 import './term/DatatypeValidation.test.js'
 import './term/IntegerValidation.test.js'
 import './term/InValidation.test.js'
