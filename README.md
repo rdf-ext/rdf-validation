@@ -50,3 +50,22 @@ console.log(`validateSimple: ${xsdValidation.validateSimple(quad.object)}`)
 ```
 
 See the `examples` folder for more examples.
+
+## Changes from version 1 to 2
+
+The classes, their methods and the exports are the same, but `XsdValidation` is stricter.
+Some literals which were valid in version 1 are invalid in version 2:
+
+| Datatype | Invalid in version 2 | Example |
+|---|---|---|
+| `xsd:Name`, `xsd:NCName`, `xsd:NMTOKEN`, `xsd:ID`, `xsd:IDREF`, `xsd:ENTITY` | values which break the naming rules, these datatypes weren't checked before | `"a b"`, `""` |
+| `xsd:date`, `xsd:dateTime`, `xsd:dateTimeStamp` | days which don't exist in the month | `"2023-02-29"`, `"2024-04-31"` |
+| `xsd:gMonthDay` | days which don't exist in the month | `"--02-30"` |
+| `xsd:string`, `xsd:normalizedString`, `xsd:token`, `xsd:anyURI` | values which contain U+0000 | `"a\u0000b"` |
+
+The report messages contain the regular expressions of the checks.
+They have changed for `xsd:string`, `xsd:normalizedString`, `xsd:token`, `xsd:anyURI` and `xsd:language`, so code which
+compares messages has to be adapted.
+
+The rules of the datatypes are now defined in [rdf-datatypes](https://github.com/rdf-ext/rdf-datatypes), which is a new
+dependency.

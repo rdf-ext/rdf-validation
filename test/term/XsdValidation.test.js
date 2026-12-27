@@ -226,6 +226,34 @@ describe('XsdValidation', () => {
     ['\ufffe', ns.xsd.token, false],
     ['\uffff', ns.xsd.token, false],
 
+    ['', ns.xsd.NMTOKEN, false],
+    ['1a', ns.xsd.NMTOKEN, true],
+    ['a:b', ns.xsd.NMTOKEN, true],
+    ['a b', ns.xsd.NMTOKEN, false],
+
+    ['', ns.xsd.Name, false],
+    ['a:b', ns.xsd.Name, true],
+    ['_\u00e9\u{10000}', ns.xsd.Name, true],
+    ['1a', ns.xsd.Name, false],
+    [' a', ns.xsd.Name, false],
+
+    ['', ns.xsd.NCName, false],
+    ['a-1.b_c', ns.xsd.NCName, true],
+    ['a:b', ns.xsd.NCName, false],
+    ['-a', ns.xsd.NCName, false],
+
+    ['', ns.xsd.ID, false],
+    ['a', ns.xsd.ID, true],
+    ['a:b', ns.xsd.ID, false],
+
+    ['', ns.xsd.IDREF, false],
+    ['a', ns.xsd.IDREF, true],
+    ['a:b', ns.xsd.IDREF, false],
+
+    ['', ns.xsd.ENTITY, false],
+    ['a', ns.xsd.ENTITY, true],
+    ['a:b', ns.xsd.ENTITY, false],
+
     ['', ns.xsd.language, false],
     ['test', ns.xsd.language, true],
 
@@ -359,7 +387,17 @@ describe('XsdValidation', () => {
     [generate(['', '-'], ['0000', '2000', '20000'], ['-'], ['01', '12'], ['-'], ['01', '12'], ['T'], ['00', '12'], [':'], ['00', '12'], [':'], ['00', '12'], ['', '.000', '.123'], ['Z', '+12:34', '-12:34']), ns.xsd.dateTimeStamp, true],
     ['0000-01-01T00:00:00', ns.xsd.dateTimeStamp, false],
     ['0000-01-01T00:00:00+123:00', ns.xsd.dateTimeStamp, false],
-    ['123-01-01T00:00:00Z', ns.xsd.dateTimeStamp, false]
+    ['123-01-01T00:00:00Z', ns.xsd.dateTimeStamp, false],
+
+    // days which don't exist in the month
+    [['2024-02-29', '2000-02-29', '0000-02-29', '-0004-02-29', '2024-04-30', '2024-12-31Z'], ns.xsd.date, true],
+    [['2023-02-29', '1900-02-29', '2024-02-30', '2024-04-31', '2024-06-31Z', '-0001-02-29'], ns.xsd.date, false],
+    ['2024-02-29T24:00:00', ns.xsd.dateTime, true],
+    [['2023-02-29T00:00:00', '2024-11-31T12:00:00Z'], ns.xsd.dateTime, false],
+    ['2024-02-29T00:00:00Z', ns.xsd.dateTimeStamp, true],
+    ['2023-02-29T00:00:00Z', ns.xsd.dateTimeStamp, false],
+    [['--02-29', '--04-30', '--12-31'], ns.xsd.gMonthDay, true],
+    [['--02-30', '--04-31', '--09-31Z'], ns.xsd.gMonthDay, false]
   ]
 
   const validation = new XsdValidation()
@@ -409,6 +447,10 @@ describe('XsdValidation', () => {
 
     it('validates an anyURI term with 16,777,216 characters above U+00FF as valid', () => {
       assertValidation(twoByteString, ns.xsd.anyURI, true)
+    })
+
+    it('validates an NCName term with 8,388,608 characters above U+FFFF as valid', () => {
+      assertValidation(astralString, ns.xsd.NCName, true)
     })
 
     it('validates a token term with 4,194,305 words as valid', () => {
